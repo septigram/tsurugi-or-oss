@@ -1,0 +1,106 @@
+problem_schema_id: scheduling.interval_job_shop
+display_name: 製造ラインスケジュール計画デモ
+description: >-
+  想定ユースケースは製造ラインにおける複数製品の工程割り当てである。tasks がジョブ（製品）、operations が工程（使用リソース・所要時間・タスク内順序）を表し、resource_id は機械や加工ラインに相当する。ソルバーは Google OR-Tools CP-SAT（cp_sat）を用い、同一リソース上の工程は重複不可、タスク内の工程順序は入力どおり固定とする。最適化の目的は全工程完了時刻（メイクスパン）の最小化であり、目的関数値はその最大終了時刻となる。時間は整数スケール、priority 列は本実装では未使用、fixed_intervals / fixed_assignments は空でよい。求解は max_time_seconds で打ち切り、ガント操作 UI は提供せず、結果は timeline ウィジェットで表示する。
+default_solver: cp_sat
+candidate_solvers:
+  - cp_sat
+solution_type: timeline
+adapter: app.solvers.interval_job_shop:IntervalJobShopAdapter
+input_tables:
+  - logical_name: tasks
+    display_name: タスク
+    description: スケジュール対象のジョブ一覧
+    required: true
+    columns:
+      - name: task_id
+        type: int
+        required: true
+        label: タスクID
+        description: タスクを一意に識別する整数
+      - name: name
+        type: string
+        required: false
+        label: 名称
+        description: タスクの表示名（任意）
+      - name: priority
+        type: int
+        required: false
+        label: 優先度
+        description: 数値が小さいほど優先（任意）
+  - logical_name: operations
+    display_name: 工程
+    description: 各タスクの工程定義（実行順序・リソース・所要時間）
+    required: true
+    columns:
+      - name: task_id
+        type: int
+        required: true
+        label: タスクID
+        description: 所属するタスクのID
+      - name: sequence
+        type: int
+        required: true
+        label: 工程順序
+        description: タスク内での工程の実行順（0始まり）
+      - name: resource_id
+        type: int
+        required: true
+        label: リソースID
+        description: 工程を実行するリソース（機械・ライン等）
+      - name: duration
+        type: int
+        required: true
+        label: 所要時間
+        description: 工程の実行時間
+  - logical_name: fixed_intervals
+    display_name: 固定無効区間
+    description: リソースが使用できない時間帯（任意）
+    required: false
+    columns:
+      - name: resource_id
+        type: int
+        required: true
+        label: リソースID
+        description: 無効区間を設定するリソース
+      - name: start_time
+        type: int
+        required: true
+        label: 開始時刻
+        description: 無効区間の開始時刻
+      - name: end_time
+        type: int
+        required: true
+        label: 終了時刻
+        description: 無効区間の終了時刻
+  - logical_name: fixed_assignments
+    display_name: 固定工程割当
+    description: 開始・終了時刻が固定された工程（任意）
+    required: false
+    columns:
+      - name: task_id
+        type: int
+        required: true
+        label: タスクID
+        description: 固定する工程の所属タスク
+      - name: sequence
+        type: int
+        required: true
+        label: 工程順序
+        description: 固定する工程の順序番号
+      - name: start_time
+        type: int
+        required: true
+        label: 開始時刻
+        description: 工程の固定開始時刻
+      - name: end_time
+        type: int
+        required: true
+        label: 終了時刻
+        description: 工程の固定終了時刻
+output_columns:
+  - task_id
+  - sequence
+  - resource_id
+  - start_time
+  - end_time

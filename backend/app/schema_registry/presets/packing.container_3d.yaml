@@ -1,0 +1,74 @@
+problem_schema_id: packing.container_3d
+display_name: コンテナ箱詰め（3D）デモ
+description: >-
+  想定ユースケースはトラック荷台・コンテナへの直方体箱の積載計画である。container は容器の幅・高さ・奥行（y/z/x 方向）、box_types は箱種の寸法と数量を表す。座標系は x が奥→手前、y が左→右、z が下→上。ソルバーは CP-SAT（cp_sat）で 3D 非重複配置を行い、目的は使用した最大 x 終端（手前の空き深さ最大化）の最小化である。箱の回転は水平面内 90° のみ（height は z 固定）。全箱を 1 コンテナに収める。求解は max_time_seconds で打ち切り、結果は packing_3d ウィジェットで立体表示する。
+default_solver: cp_sat
+candidate_solvers:
+  - cp_sat
+solution_type: packing_3d
+adapter: app.solvers.container_3d:Container3dAdapter
+input_tables:
+  - logical_name: container
+    display_name: コンテナ
+    description: 積載対象の直方体コンテナ（1 行のみ）
+    required: true
+    columns:
+      - name: width
+        type: int
+        required: true
+        label: 幅（y方向）
+        description: コンテナ幅
+      - name: height
+        type: int
+        required: true
+        label: 高さ（z方向）
+        description: コンテナ高さ
+      - name: depth
+        type: int
+        required: true
+        label: 奥行（x方向）
+        description: コンテナ奥行
+  - logical_name: box_types
+    display_name: 箱種
+    description: 箱の種類と数量
+    required: true
+    columns:
+      - name: type_id
+        type: int
+        required: true
+        label: 箱種ID
+        description: 箱種を一意に識別する整数
+      - name: width
+        type: int
+        required: true
+        label: 幅
+        description: 箱の幅（y 方向の寸法）
+      - name: height
+        type: int
+        required: true
+        label: 高さ
+        description: 箱の高さ（z 方向の寸法）
+      - name: depth
+        type: int
+        required: true
+        label: 奥行
+        description: 箱の奥行（x 方向の寸法）
+      - name: quantity
+        type: int
+        required: true
+        label: 数量
+        description: この種類の箱の個数
+      - name: label
+        type: string
+        required: false
+        label: 表示名
+        description: 箱種の表示名（任意）
+output_columns:
+  - box_id
+  - type_id
+  - x
+  - y
+  - z
+  - width
+  - height
+  - depth

@@ -1,0 +1,6 @@
+type_id,width,height,depth,quantity,label
+1,80,60,100,8,large
+2,60,50,80,12,medium
+3,50,40,60,15,med-small
+4,40,30,50,10,small
+5,30,25,40,5,tiny

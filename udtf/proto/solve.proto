@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package tsurugior.udtf;
+
+// Tsurugi UDTF: Server Streaming RPC（EXT-001）
+service SolveService {
+  rpc Solve (SolveRequest) returns (stream SolveResponse);
+}
+
+// int32 引数は SQL 側で INT4 に合わせる（整数リテラルは BIGINT になるため CAST(... AS INT) 必須）。
+message SolveRequest {
+  string session_id = 1;
+  string problem_schema = 2;
+  string solver = 3;
+  int32 max_time_seconds = 4;
+}
+
+// 出力列はフラットなスカラーのみ（EXT-003）
+message SolveResponse {
+  string run_id = 1;
+  string status = 2;
+  double objective_value = 3;
+  int32 row_index = 4;
+  int32 task_id = 5;
+  int32 sequence = 6;
+  int32 resource_id = 7;
+  int32 start_time = 8;
+  int32 end_time = 9;
+  int32 vehicle_id = 10;
+  int32 stop_sequence = 11;
+  int32 node_id = 12;
+  double cumulative_distance = 13;
+  // packing.container_3d
+  int32 box_id = 14;
+  int32 type_id = 15;
+  int32 x = 16;
+  int32 y = 17;
+  int32 z = 18;
+  int32 box_width = 19;
+  int32 box_height = 20;
+  int32 box_depth = 21;
+}

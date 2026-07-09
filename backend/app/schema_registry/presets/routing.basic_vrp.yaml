@@ -1,0 +1,65 @@
+problem_schema_id: routing.basic_vrp
+display_name: 基本 VRP
+description: >-
+  想定ユースケースは倉庫から複数配送先への日次配送計画である。nodes は地点（座標 x,y と需要量 demand）、vehicles は車両（積載容量 capacity とデポ地点 depot_node_id）を表す。地点間距離は座標からユークリッド距離（100倍して整数化）で算出する。ソルバーは Google OR-Tools Routing（routing）による容量制約付き VRP（CVRP）で、各配送先は1回だけ訪問し、各車両の積載量上限を守る。最適化目的は全車両の走行距離合計最小化である。本 PoC では時間窓・複数デポ・ピックアップ配送は未対応、解探索は PATH_CHEAPEST_ARC と局所探索で max_time_seconds 内に1解を返す。車両容量不足では INFEASIBLE となり、結果は route_2d ウィジェットで2D平面に描画する。
+default_solver: routing
+candidate_solvers:
+  - routing
+solution_type: route_2d
+adapter: app.solvers.basic_vrp:BasicVrpAdapter
+input_tables:
+  - logical_name: nodes
+    display_name: 地点
+    description: 配送先およびデポの地点一覧
+    required: true
+    columns:
+      - name: node_id
+        type: int
+        required: true
+        label: 地点ID
+        description: 地点を一意に識別する整数
+      - name: name
+        type: string
+        required: false
+        label: 名称
+        description: 地点の表示名（任意）
+      - name: x
+        type: float
+        required: true
+        label: X座標
+        description: 平面上のX座標
+      - name: y
+        type: float
+        required: true
+        label: Y座標
+        description: 平面上のY座標
+      - name: demand
+        type: int
+        required: true
+        label: 需要量
+        description: 当地点で配送する荷量
+  - logical_name: vehicles
+    display_name: 車両
+    description: 配送に使用する車両の定義
+    required: true
+    columns:
+      - name: vehicle_id
+        type: int
+        required: true
+        label: 車両ID
+        description: 車両を一意に識別する整数
+      - name: capacity
+        type: int
+        required: true
+        label: 積載容量
+        description: 車両が運べる最大荷量
+      - name: depot_node_id
+        type: int
+        required: true
+        label: デポ地点ID
+        description: 車両の出発・帰着地点
+output_columns:
+  - vehicle_id
+  - stop_sequence
+  - node_id
+  - cumulative_distance

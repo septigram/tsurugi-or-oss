@@ -1,0 +1,93 @@
+services:
+  plugin-builder:
+    build:
+      context: .
+      dockerfile: docker/plugin-builder/Dockerfile
+    container_name: tsurugi-or-plugin-builder
+    environment:
+      PLUGIN_OUTPUT_DIR: /out
+      UDTF_GRPC_ENDPOINT: dns:///udtf:50051
+    volumes:
+      - tsurugi-plugins:/out
+    restart: "no"
+
+  tsurugi:
+    image: ghcr.io/project-tsurugi/tsurugidb:latest
+    container_name: tsurugi-or-tsurugi
+    ports:
+      - "12345:12345"
+    environment:
+      TZ: Asia/Tokyo
+    volumes:
+      - tsurugi-data:/usr/lib/tsurugi/var/data
+      - tsurugi-plugins:/usr/lib/tsurugi/var/plugins
+    depends_on:
+      plugin-builder:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "tgctl status 2>&1 | grep -q RUNNING || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  db-init:
+    build:
+      context: .
+      dockerfile: docker/db-init/Dockerfile
+    container_name: tsurugi-or-db-init
+    environment:
+      TSURUGI_ENDPOINT: tcp://tsurugi:12345
+      TSURUGI_USER: tsurugi
+    depends_on:
+      tsurugi:
+        condition: service_healthy
+    restart: "no"
+
+  udtf:
+    build:
+      context: .
+      dockerfile: docker/udtf/Dockerfile
+    container_name: tsurugi-or-udtf
+    environment:
+      TSURUGI_ENDPOINT: tcp://tsurugi:12345
+      TSURUGI_USER: tsurugi
+    ports:
+      - "50051:50051"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: tsurugi-or-backend
+    environment:
+      TSURUGI_ENDPOINT: tcp://tsurugi:12345
+      TSURUGI_USER: tsurugi
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      DEFAULT_MAX_TIME_SECONDS: "30"
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      LLM_DEFAULT_MODEL: ${LLM_DEFAULT_MODEL:-gpt-4o-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    container_name: tsurugi-or-frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+
+volumes:
+  tsurugi-data:
+  tsurugi-plugins:

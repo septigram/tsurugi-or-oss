@@ -1,0 +1,28 @@
+# Git / 仮想環境
+.git
+wenv/
+.venv/
+venv/
+lenv/
+internals/
+
+# Python / Node 成果物
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+frontend/dist/
+out/
+
+# 秘密
+.env
+
+# 開発専用
+.cursor/
+docs/dev/
+docs/internals/
+docs/presentation/
+
+# OSS 公開フィルタ対象（イメージに不要）
+oss-templates/
+oss-docs/

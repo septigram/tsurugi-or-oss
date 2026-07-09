@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package tsurugior.udtf;
+
+// 全プリセットをサンプルデータで求解し、検証結果をストリーム返却する UDTF
+service VerifySolversService {
+  rpc VerifySolvers (VerifySolversRequest) returns (stream VerifySolversResponse);
+}
+
+message VerifySolversRequest {
+  int32 max_time_seconds = 1;
+}
+
+message VerifySolversResponse {
+  string problem_schema = 1;
+  string solver = 2;
+  string status = 3;
+  double objective_value = 4;
+  int32 row_count = 5;
+  double elapsed_seconds = 6;
+  int32 ok = 7;
+}
